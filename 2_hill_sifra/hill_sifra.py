@@ -29,7 +29,7 @@ def get_key_matrix(text):
 
     X_inv = inverse_matrix_mod(X)
     key_matrix = (Y @ X_inv) % 26
-    inverse_key_matrix = inverse_matrix_mod(key_matrix, 26)
+    inverse_key_matrix = inverse_matrix_mod(key_matrix)
     
     return key_matrix, inverse_key_matrix
 #----------------------------------------------------------------------------------------------------------------------------------------------

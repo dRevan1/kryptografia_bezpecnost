@@ -64,7 +64,7 @@ def get_character_count(text):
     'W': 0, 'X': 0, 'Y': 0, 'Z': 0
     }
     
-    # predpokladáme v capslocku
+    # predpokladáme v uppercase
     for char in text:
         if char in letter_count:
             letter_count[char] += 1
@@ -122,7 +122,7 @@ def get_shift_column_errors(text, password_length, lang):
     
     return min_errors, password_guess
 #--------------------------------------------------------------------------------------------
-# vráti index koinncidencie všetkých stĺpcov podľa dĺžky hesla a priemerný index koincidencie
+# vráti index koincidencie všetkých stĺpcov podľa dĺžky hesla a priemerný index koincidencie
 #--------------------------------------------------------------------------------------------
 def get_index_of_coincidence(text, password_length):
     # rozdelíme text na 'stĺpce' podľa dĺžky hesla
@@ -232,14 +232,16 @@ def run_text4_analysis():
     print(f"SK Password: {sk_password}")
     print(f"EN Password: {en_password}")
     
-    decrrypted_text = decrypt_vigenere(text, "LIYZKFOREGYSDTRQNTK")
-    print(f"Decrypted Text with guessed password: {decrrypted_text}")
+    decrypted_text = decrypt_vigenere(text, "LIYZKFOREGYSDTRQNTK")
+    print(f"Decrypted Text with guessed password: {decrypted_text}")
 
-def main():    
+def main():
+    #text = load_text_from_file('1_vigenere_sifra/text1_enc.txt')
+    #try_index_of_coincidence(text, 15, 25, 1)    
     run_text1_analysis() # heslo IDGKZQNOMYNTJOUIB
-    run_text2_analysis() # heslo AUZDMZRNFUXQSXHORWQLCLZLS
-    run_text3_analysis() # heslo QWERTYUIOPASDFG
-    run_text4_analysis() # heslo LIYZKFOREGYSDTRQNTK
+    #run_text2_analysis() # heslo AUZDMZRNFUXQSXHORWQLCLZLS
+    #run_text3_analysis() # heslo QWERTYUIOPASDFG
+    #run_text4_analysis() # heslo LIYZKFOREGYSDTRQNTK
 
 main()
 # text 1 - index koincidencie priemerný pre dĺžku hesla 17 okolo 0.06, ostatné jednoznačne horšie
@@ -248,5 +250,5 @@ main()
 #        - nižšie chyby jednoznačne pri SK jazyku, odhadované heslo: AUZDMZRNFUXQSXHORWQLCLZLS
 # text 3 - index koincidencie najlepší pri dĺžke 15, 0.0613, blízko bola aj dĺžka 25 s hodnotou okolo 0.049
 #        - nižšie chyby pri SK jazyku, odhadované heslo: QWERTYUIOPASDFX, bolo treba upraviť posledný znak na G, finálne heslo: QWERTYUIOPASDFG
-# text 4 - index koincidencie jednoznačne najlepší pri dĺžke 19, 0.0594, nižšie chyby (minimá) boli pri SK jazyku
+# text 4 - index koincidencie jednoznačne najlepší pri dĺžke 19, 0.0594
 #        - nižšie chyby (minimá) boli pri SK jazyku, odhadované heslo: LIYZKFOREGYSDTRQNTK

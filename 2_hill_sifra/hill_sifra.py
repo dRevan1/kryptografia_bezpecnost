@@ -2,7 +2,7 @@ import numpy as np
 from sympy import Matrix
 
 #---------------------------------------------------------------------------------------------
-# custom funkcia na inverznú meticu cez deteminant, lebo sympy matrrix inv dával nejaký error
+# custom funkcia na inverznú maticu cez determinant, lebo sympy matrix inv dával nejaký error
 #---------------------------------------------------------------------------------------------
 def inverse_matrix_mod(matrix):
     M = Matrix(matrix.tolist())

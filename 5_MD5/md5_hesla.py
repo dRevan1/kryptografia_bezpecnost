@@ -1,8 +1,8 @@
 from hashlib import md5
 from base64 import b64encode
 from itertools import product
-from string import ascii_lowercase
-from concurrent.futures import ProcessPoolExecutor
+from string import ascii_lowercase, ascii_letters, digits
+from concurrent.futures import ProcessPoolExecutor, as_completed
 import os
 #--------------------------------------
 # zoznam mien z kalendára + zdrobneniny
@@ -423,12 +423,21 @@ def load_file(filename):
 def try_lower_67_user(row):
     login, salt, hash_value = row
     for length in (6, 7):
-        for password in generate_passwords(length):
+        for password in generate_passwords(length, ascii_lowercase):
             if crypt(password, salt) == hash_value:
-                print("67 complete")
                 return (login, password)
 
-    print("67 complete")
+    return None
+#--------------------------------------------------------------------------------------
+# vyskúša pre jedného používateľa nájsť heslo dĺžky 4 alebo 5 - použije sa pre 1 proces
+#--------------------------------------------------------------------------------------
+def try_45_user(row):
+    login, salt, hash_value = row
+    for length in (4, 4):
+        for password in generate_passwords(length, (ascii_letters + digits)):
+            if crypt(password, salt) == hash_value:
+                return (login, password)
+
     return None
 #------------------------------------
 # vyskúša nájsť heslo cez zoznam mien
@@ -452,27 +461,61 @@ def try_names(table_rows):
 #--------------------------------------------------
 # vráti zoznam kombinácii malých písmen danej dĺžky
 #--------------------------------------------------
-def generate_passwords(length):
-    for chars in product(ascii_lowercase, repeat=length):
+def generate_passwords(length, char_set):
+    for chars in product(char_set, repeat=length):
         yield ''.join(chars)
-#-------------------------------------------------------------
-# vyskúša nájsť heslo ako string malých písmen dĺžky 6 alebo 7
-#-------------------------------------------------------------
-def try_lower_67(table_rows):
+#-------------------------------------------------------------------------------------------------------------------
+# vyskúša nájsť heslo ako string malých písmen dĺžky 6 alebo 7, alebo písmen a čísel dĺžky 4/5 podľa zadanej funkcie
+#-------------------------------------------------------------------------------------------------------------------
+def try_search_function(table_rows, search_function, early_stop=False):
     rows = [row.split(":") for row in table_rows]
-    with ProcessPoolExecutor(max_workers=os.cpu_count()) as executor:
-        results = executor.map(try_lower_67_user, rows)
+    results = []
 
-    return [result for result in results if result is not None]
+    with ProcessPoolExecutor(max_workers=os.cpu_count()) as executor:
+        rows = [row.split(":") for row in table_rows]
+        executor = ProcessPoolExecutor(max_workers=os.cpu_count())
+        completed = 0
+        
+        try:
+            futures = [executor.submit(search_function, row) for row in rows]
+            for future in as_completed(futures):
+                result = future.result()
+                if result is not None:
+                    results.append(result)    
+
+                completed += 1
+                print(f"Dokončených používateľov: {completed}/{len(rows)}")
+
+                if early_stop and result is not None:
+                    for future in futures:
+                        future.cancel()
+                    for process in executor._processes.values():
+                        process.terminate()
+
+                    return results
+
+            return results
+
+        finally:
+            executor.shutdown(wait=True, cancel_futures=True)
+
 
 def main():
-    table_rows = load_file("5_MD5/shadow1.txt")
+    table_rows = load_file("5_MD5/shadow4.txt")
     found_passwords_names = try_names(table_rows)
-    found_passwords_lower_67 = try_lower_67(table_rows)
     print("Heslá podľa mien:")
     print(found_passwords_names)
-    print("Heslá dĺžky 6 alebo 7 (lowercase písmená):")
-    print(found_passwords_lower_67)
+    for username in found_passwords_names:
+        for user in table_rows:
+            if user.split(":")[0] == username[0]:
+                table_rows.remove(user)
+                break
+    
+    print(len(table_rows))
+    found_passwords_45 = try_search_function(table_rows, try_45_user)
+    print("Heslá dĺžky 4 alebo 5 (písmená a čísla):")
+    print(found_passwords_45)
+    
 
 
 if __name__ == "__main__":
